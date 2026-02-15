@@ -1,16 +1,16 @@
+import Link from "next/link";
 import css from "./Home.module.css";
 
-
-
-export default function Home() {
+export default function HomePage() {
   return (
-    <main>
-      <div className={css.container}>
-        <h1 className={css.title}>Welcome to NoteHub</h1>
-        <p className={css.description}>
-          NoteHub is a simple and efficient application designed for managing
-          personal notes.
-        </p>
+    <main className={css.main}>
+      <h1 className={css.title}>NoteHub</h1>
+      <p className={css.description}>Manage your notes quickly and easily.</p>
+
+      <div className={css.actions}>
+        <Link className={css.link} href="/notes">
+          Open notes
+        </Link>
       </div>
     </main>
   );
