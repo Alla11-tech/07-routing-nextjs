@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import css from "./Modal.module.css";
 
@@ -10,6 +10,12 @@ interface ModalProps {
 }
 
 export default function Modal({ children, onClose }: ModalProps) {
+  // ✅ безпечно для Next: document лише в браузері
+  const modalRoot = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    return document.getElementById("modal-root");
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -17,6 +23,7 @@ export default function Modal({ children, onClose }: ModalProps) {
 
     window.addEventListener("keydown", onKeyDown);
 
+    // ✅ Disable page scroll while modal is open
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -30,15 +37,16 @@ export default function Modal({ children, onClose }: ModalProps) {
     if (e.target === e.currentTarget) onClose();
   };
 
-  const modalRoot =
-    (typeof document !== "undefined" &&
-      (document.getElementById("modal-root") as HTMLElement | null)) ||
-    null;
-
+  // Поки root ще не доступний (наприклад на першому рендері) — нічого не рендеримо
   if (!modalRoot) return null;
 
   return createPortal(
-    <div className={css.backdrop} role="dialog" aria-modal="true" onClick={onBackdropClick}>
+    <div
+      className={css.backdrop}
+      role="dialog"
+      aria-modal="true"
+      onClick={onBackdropClick}
+    >
       <div className={css.modal}>{children}</div>
     </div>,
     modalRoot

@@ -5,49 +5,32 @@ import * as Yup from "yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import css from "./NoteForm.module.css";
-import type { NoteTag } from "@/types/note";
-import { createNote } from "@/lib/api/notes";
+import { createNote } from "@/lib/api";
+import type { CreateNotePayload, NoteTag } from "@/types/note";
 
 interface NoteFormProps {
   onCancel: () => void;
 }
 
-interface FormValues {
-  title: string;
-  content?: string;
-  tag: NoteTag;
-}
-
 const validationSchema = Yup.object({
-  title: Yup.string()
-    .trim()
-    .min(3, "Must be at least 3 characters")
-    .max(50, "Must be at most 50 characters")
-    .required("Title is required"),
-  content: Yup.string()
-    .trim()
-    .max(500, "Must be at most 500 characters")
-    .notRequired(),
+  title: Yup.string().trim().required("Title is required").min(2, "Too short"),
+  content: Yup.string().trim().required("Content is required").min(2, "Too short"),
   tag: Yup.string().required("Tag is required"),
 });
 
-const initialValues: FormValues = {
+const initialValues: CreateNotePayload = {
   title: "",
   content: "",
-  tag: "Todo",
+  tag: "Todo" as NoteTag,
 };
 
 export default function NoteForm({ onCancel }: NoteFormProps) {
   const queryClient = useQueryClient();
 
   const { mutate, isPending } = useMutation({
-    mutationFn: (payload: FormValues) =>
-      createNote({
-        title: payload.title.trim(),
-        content: payload.content?.trim() || "",
-        tag: payload.tag,
-      }),
+    mutationFn: (payload: CreateNotePayload) => createNote(payload),
     onSuccess: async () => {
+      // Після створення — оновлюємо список нотаток
       await queryClient.invalidateQueries({ queryKey: ["notes"] });
       onCancel();
     },
@@ -80,20 +63,16 @@ export default function NoteForm({ onCancel }: NoteFormProps) {
             <option value="Personal">Personal</option>
             <option value="Meeting">Meeting</option>
             <option value="Shopping">Shopping</option>
+            <option value="Other">Other</option>
           </Field>
           <ErrorMessage className={css.error} name="tag" component="span" />
         </label>
 
         <div className={css.actions}>
           <button className={css.button} type="submit" disabled={isPending}>
-            {isPending ? "Creating..." : "Create note"}
+            {isPending ? "Saving..." : "Save"}
           </button>
-
-          <button
-            className={css.buttonSecondary}
-            type="button"
-            onClick={onCancel}
-          >
+          <button className={css.buttonSecondary} type="button" onClick={onCancel}>
             Cancel
           </button>
         </div>

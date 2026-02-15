@@ -1,12 +1,29 @@
-import type { AxiosResponse } from "axios";
-import { api } from "./client";
-import type { Note, CreateNotePayload } from "@/types/note";
+import axios, { type AxiosResponse } from "axios";
+import type { Note, NoteTag, CreateNotePayload } from "@/types/note";
+
+const token = process.env.NEXT_PUBLIC_NOTEHUB_TOKEN;
+
+if (!token) {
+  // не ламаємо білд, просто попереджаємо
+  console.warn("NEXT_PUBLIC_NOTEHUB_TOKEN is not set");
+}
+
+const api = axios.create({
+  baseURL: "https://notehub-public.goit.study/api",
+});
+
+api.interceptors.request.use((config) => {
+  config.headers.Authorization = `Bearer ${token ?? ""}`;
+  return config;
+});
+
+/** -------- Types for requests/responses -------- */
 
 export interface FetchNotesParams {
   page: number;
   perPage: number;
   search?: string;
-  tag?: string;
+  tag?: NoteTag; // ✅ тільки валідні теги або undefined
 }
 
 export interface FetchNotesResponse {
@@ -14,15 +31,19 @@ export interface FetchNotesResponse {
   totalPages: number;
 }
 
+/** -------- API functions -------- */
+
 export async function fetchNotes(params: FetchNotesParams): Promise<FetchNotesResponse> {
   const response: AxiosResponse<FetchNotesResponse> = await api.get("/notes", {
     params: {
       page: params.page,
       perPage: params.perPage,
       search: params.search?.trim() || undefined,
-      tag: params.tag || undefined, // ✅ якщо undefined — всі
+      // ✅ якщо tag undefined — axios НЕ відправить параметр tag взагалі
+      tag: params.tag,
     },
   });
+
   return response.data;
 }
 

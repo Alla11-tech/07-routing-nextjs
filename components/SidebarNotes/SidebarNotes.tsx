@@ -1,7 +1,8 @@
 import Link from "next/link";
 import css from "./SidebarNotes.module.css";
+import type { NoteTag } from "@/types/note";
 
-const TAGS = ["Todo", "Work", "Personal", "Meeting", "Shopping"];
+const TAGS: NoteTag[] = ["Todo", "Work", "Personal", "Meeting", "Shopping"];
 
 export default function SidebarNotes() {
   return (
