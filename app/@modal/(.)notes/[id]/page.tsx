@@ -1,7 +1,7 @@
 "use client";
 
 import Modal from "@/components/Modal/Modal";
-import NotePreview from "@/components/NotePreview/NotePreview";
+import NotePreviewClient from "./NotePreview.client";
 import { useRouter } from "next/navigation";
 import { use } from "react";
 
@@ -19,7 +19,7 @@ export default function NotePreviewPage({
 
   return (
     <Modal onClose={handleClose}>
-      <NotePreview id={id} />
+      <NotePreviewClient id={id} />
     </Modal>
   );
 }
