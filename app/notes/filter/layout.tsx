@@ -1,19 +1,16 @@
-import { ReactNode } from 'react';
-import css from './LayoutNotes.module.css';
+import { ReactNode } from "react";
+import css from "./LayoutNotes.module.css";
 
-interface FilterLayoutProps {
+interface LayoutNotesProps {
   children: ReactNode;
-  sidebar: ReactNode; // ← Додати це
+  sidebar: ReactNode;
 }
 
-export default function FilterLayout({
-  children,
-  sidebar, 
-}: FilterLayoutProps) {
+export default function LayoutNotes({ children, sidebar }: LayoutNotesProps) {
   return (
-    <div className={css.layout}>
-      {sidebar} {/* ← Додати це */}
-      <main className={css.main}>{children}</main>
+    <div className={css.container}>
+      <aside className={css.sidebar}>{sidebar}</aside>
+      <div className={css.notesWrapper}>{children}</div>
     </div>
   );
 }

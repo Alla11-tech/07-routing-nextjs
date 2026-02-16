@@ -33,12 +33,10 @@
   color: #495057;
   margin-bottom: 12px;
   display: -webkit-box;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  -webkit-line-clamp: 3;
-  line-clamp: 3; /* ← додати це */
 }
-
 
 .button {
   align-self: flex-end;

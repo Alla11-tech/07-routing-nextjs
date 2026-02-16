@@ -1,30 +1,38 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { fetchNoteById } from "@/lib/api";
-
 import css from "./NoteDetails.module.css";
 
 export default function NoteDetailsClient() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const id = String(params.id);
 
-  const { data: note, isLoading, error } = useQuery({
-  queryKey: ["note", id],
-  queryFn: () => fetchNoteById(id),
-  refetchOnMount: false,
-});
+  const {
+    data: note,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["note", id],
+    queryFn: () => fetchNoteById(id),
+    refetchOnMount: false,
+  });
 
- // isLoading
+  const handleBack = () => {
+    router.back();
+  };
+
   if (isLoading) return <p>Loading, please wait...</p>;
-
-  // error, !note
   if (error || !note) return <p>Something went wrong.</p>;
 
   return (
     <div className={css.container}>
       <div className={css.item}>
+        <button className={css.backBtn} onClick={handleBack}>
+          ← Back
+        </button>
         <div className={css.header}>
           <h2>{note.title}</h2>
         </div>

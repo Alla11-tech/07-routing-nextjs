@@ -3,35 +3,35 @@
 import { useMemo, useState } from "react";
 import { useDebounce } from "use-debounce";
 import { useQuery } from "@tanstack/react-query";
-
-import type { NoteTag } from "@/types/note";
-import { fetchNotes } from "@/lib/api";
-
 import css from "./NotesPage.module.css";
-
 import SearchBox from "@/components/SearchBox/SearchBox";
 import Pagination from "@/components/Pagination/Pagination";
 import NoteList from "@/components/NoteList/NoteList";
 import Modal from "@/components/Modal/Modal";
 import NoteForm from "@/components/NoteForm/NoteForm";
+import { fetchNotes } from "@/lib/api";
+import type { NoteTag } from "@/types/note";
 
 const PER_PAGE = 12;
 
-type NotesClientProps = {
-  initialTag: NoteTag | "all";
-};
+interface NotesClientProps {
+  tag?: NoteTag | "all";
+}
 
-export default function NotesClient({ initialTag }: NotesClientProps) {
+export default function NotesClient({ tag }: NotesClientProps) {
   const [page, setPage] = useState<number>(1);
   const [search, setSearch] = useState<string>("");
   const [debouncedSearch] = useDebounce(search, 500);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
-  const tag: NoteTag | undefined = initialTag === "all" ? undefined : initialTag;
+  const filterTag = tag === "all" ? undefined : tag;
 
   const queryKey = useMemo(
-    () => ["notes", { page, perPage: PER_PAGE, search: debouncedSearch, tag: tag ?? "" }],
-    [page, debouncedSearch, tag]
+    () => [
+      "notes",
+      { page, perPage: PER_PAGE, search: debouncedSearch, tag: filterTag },
+    ],
+    [page, debouncedSearch, filterTag]
   );
 
   const { data, isLoading, isError, error, isFetching } = useQuery({
@@ -41,12 +41,14 @@ export default function NotesClient({ initialTag }: NotesClientProps) {
         page,
         perPage: PER_PAGE,
         search: debouncedSearch,
-        tag, // ✅ якщо all => undefined
+        tag: filterTag,
       }),
     placeholderData: (prev) => prev,
   });
 
-  if (isError) throw error;
+  if (isError) {
+    throw error;
+  }
 
   const notes = data?.notes ?? [];
   const totalPages = data?.totalPages ?? 0;
@@ -56,27 +58,37 @@ export default function NotesClient({ initialTag }: NotesClientProps) {
     setPage(1);
   };
 
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
+
   return (
     <div className={css.app}>
       <header className={css.toolbar}>
         <SearchBox value={search} onChange={handleSearchChange} />
-
         {totalPages > 1 && (
-          <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
         )}
-
-        <button className={css.button} type="button" onClick={() => setIsModalOpen(true)}>
+        <button className={css.button} type="button" onClick={handleOpenModal}>
           Create note +
         </button>
       </header>
 
       {(isLoading || isFetching) && <p>Loading, please wait...</p>}
-
+      
+      {/* ✅ ДОДАНО: Перевірка на порожній результат */}
+      {!isLoading && !isFetching && notes.length === 0 && (
+        <p>No notes found. Try a different search or filter.</p>
+      )}
+      
       {!isLoading && notes.length > 0 && <NoteList notes={notes} />}
 
       {isModalOpen && (
-        <Modal onClose={() => setIsModalOpen(false)}>
-          <NoteForm onCancel={() => setIsModalOpen(false)} />
+        <Modal onClose={handleCloseModal}>
+          <NoteForm onCancel={handleCloseModal} />
         </Modal>
       )}
     </div>
