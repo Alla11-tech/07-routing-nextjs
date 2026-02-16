@@ -1,25 +1,28 @@
-"use client";
-
-import Modal from "@/components/Modal/Modal";
+import {
+  QueryClient,
+  dehydrate,
+  HydrationBoundary,
+} from "@tanstack/react-query";
+import { fetchNoteById } from "@/lib/api";
 import NotePreviewClient from "./NotePreview.client";
-import { useRouter } from "next/navigation";
-import { use } from "react";
 
-export default function NotePreviewPage({
+export default async function NotePreviewPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const router = useRouter();
-  const { id } = use(params);
+  const { id } = await params;
 
-  const handleClose = () => {
-    router.back();
-  };
+  const queryClient = new QueryClient();
+
+  await queryClient.prefetchQuery({
+    queryKey: ["note", id],
+    queryFn: () => fetchNoteById(id),
+  });
 
   return (
-    <Modal onClose={handleClose}>
+    <HydrationBoundary state={dehydrate(queryClient)}>
       <NotePreviewClient id={id} />
-    </Modal>
+    </HydrationBoundary>
   );
 }
